@@ -1,6 +1,6 @@
 {
-  "name": "SIWARGA Singowignyo — RT 01 RW 02",
-  "description": "Sistem Informasi Warga RT 01 RW 02 Lingkungan Singowignyo Kelurahan Singotrunan Kabupaten Banyuwangi untuk pengelolaan Kartu Keluarga, Data Penduduk, Mutasi, Bantuan Sosial, Iuran Warga, Surat Pengantar, dan Laporan Kependudukan.",
+  "name": "SIWARGA RW 02 — Sistem Informasi Warga",
+  "description": "Sistem Informasi Warga RT 01 RW 02 · Lingkungan Singowignyo, Kelurahan Singotrunan, Banyuwangi untuk layanan Kartu Keluarga, Data Penduduk, Bantuan Sosial, Iuran Warga, dan Surat Pengantar.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

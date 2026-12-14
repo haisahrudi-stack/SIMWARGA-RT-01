@@ -144,6 +144,40 @@ export interface DashboardData {
   }>;
 }
 
+export interface KontakPengurusItem {
+  id: number;
+  nama: string;
+  jabatan: string;
+  noWa: string;
+  keterangan: string;
+  isUtama: boolean;
+}
+
+export interface PengumumanItem {
+  id: number;
+  tanggal: string;
+  judul: string;
+  isi: string;
+  aktif: boolean;
+}
+
+export interface PublicSummaryData {
+  totalKK: number;
+  totalKKAll: number;
+  totalWarga: number;
+  totalPendudukAll: number;
+  iuranBulanIni: {
+    bulan: number;
+    tahun: number;
+    totalTagihan: number;
+    lunasCount: number;
+    belumCount: number;
+  };
+  kontakWa: string;
+  kontakList: KontakPengurusItem[];
+  pengumuman: PengumumanItem[];
+}
+
 export type ActiveSection =
   | 'dashboard'
   | 'kk'

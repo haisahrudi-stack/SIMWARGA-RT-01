@@ -7,39 +7,60 @@ import { listUsers, updateUserRole } from './src/db/users.ts';
 import {
   createBantuan,
   createKK,
+  createKontakPengurus,
   createPembayaranIuran,
   createPenduduk,
+  createPengumuman,
   createSurat,
   deleteBantuan,
   deleteKK,
+  deleteKontakPengurus,
   deletePembayaranIuran,
   deletePenduduk,
+  deletePengumuman,
   deleteSurat,
   exportFullBackup,
   generateMonthlyBills,
   getDashboardData,
   getKKDetail,
+  getPublicSummary,
+  importDatabasePayload,
   listBantuan,
   listJenisIuran,
   listKK,
+  listKontakPengurus,
   listPembayaranIuran,
   listPenduduk,
+  listPengumuman,
   listSurat,
   updateBantuan,
   updateJenisIuran,
   updateKK,
+  updateKontakPengurus,
   updatePembayaranIuran,
   updatePenduduk,
+  updatePengumuman,
 } from './src/db/repository.ts';
+import { parseBackupJSON, parsePendudukCSV } from './src/utils/importParser.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '10mb' }));
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
+});
+
+app.get('/api/public-summary', async (_req, res) => {
+  try {
+    const summary = await getPublicSummary();
+    res.json(summary);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'Gagal memuat ringkasan.';
+    res.status(500).json({ error: msg });
+  }
 });
 
 app.get('/api/me', requireAuth, (req: AuthRequest, res) => {
@@ -589,6 +610,244 @@ app.patch('/api/users/:id/role', requireAuth, requireRoles(['admin']), async (re
   }
 });
 
+// Kontak Bantuan WhatsApp Pengurus RT
+function normalizeAndValidateWa(
+  raw: unknown
+): { ok: true; value: string } | { ok: false; error: string } {
+  if (typeof raw !== 'string') {
+    return { ok: false, error: 'Nomor WhatsApp wajib diisi.' };
+  }
+  const digits = raw.replace(/\D/g, '');
+  if (!digits) {
+    return { ok: false, error: 'Nomor WhatsApp wajib berisi angka.' };
+  }
+  const normalized = digits.startsWith('0')
+    ? `62${digits.slice(1)}`
+    : digits.startsWith('62')
+    ? digits
+    : `62${digits}`;
+  if (!/^62[0-9]{7,13}$/.test(normalized)) {
+    return {
+      ok: false,
+      error: 'Nomor WhatsApp tidak valid (gunakan 9–15 digit, contoh: 081234567890).',
+    };
+  }
+  return { ok: true, value: normalized };
+}
+
+app.get('/api/kontak-wa', requireAuth, async (_req, res) => {
+  try {
+    const rows = await listKontakPengurus();
+    res.json(rows);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'Gagal memuat kontak WhatsApp pengurus.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+app.post('/api/kontak-wa', requireAuth, requireRoles(['admin', 'operator']), async (req, res) => {
+  const body = req.body ?? {};
+  const nama = typeof body.nama === 'string' ? body.nama.trim() : '';
+  const jabatan = typeof body.jabatan === 'string' ? body.jabatan.trim() : '';
+  const keterangan = typeof body.keterangan === 'string' ? body.keterangan.trim() : '';
+  if (!nama || nama.length > 100) {
+    res.status(400).json({ error: 'Nama pengurus wajib diisi (maksimal 100 karakter).' });
+    return;
+  }
+  if (!jabatan || jabatan.length > 100) {
+    res.status(400).json({ error: 'Jabatan pengurus wajib diisi (maksimal 100 karakter).' });
+    return;
+  }
+  if (keterangan.length > 250) {
+    res.status(400).json({ error: 'Keterangan maksimal 250 karakter.' });
+    return;
+  }
+  const waCheck = normalizeAndValidateWa(body.noWa);
+  if (waCheck.ok === false) {
+    res.status(400).json({ error: waCheck.error });
+    return;
+  }
+  try {
+    const created = await createKontakPengurus({
+      nama,
+      jabatan,
+      noWa: waCheck.value,
+      keterangan,
+      isUtama: Boolean(body.isUtama),
+    });
+    res.status(201).json(created);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'Gagal menambahkan kontak WhatsApp.';
+    res.status(400).json({ error: msg });
+  }
+});
+
+app.put('/api/kontak-wa/:id', requireAuth, requireRoles(['admin', 'operator']), async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: 'ID kontak tidak valid.' });
+    return;
+  }
+  const body = req.body ?? {};
+  const nama = typeof body.nama === 'string' ? body.nama.trim() : '';
+  const jabatan = typeof body.jabatan === 'string' ? body.jabatan.trim() : '';
+  const keterangan = typeof body.keterangan === 'string' ? body.keterangan.trim() : '';
+  if (!nama || nama.length > 100) {
+    res.status(400).json({ error: 'Nama pengurus wajib diisi (maksimal 100 karakter).' });
+    return;
+  }
+  if (!jabatan || jabatan.length > 100) {
+    res.status(400).json({ error: 'Jabatan pengurus wajib diisi (maksimal 100 karakter).' });
+    return;
+  }
+  if (keterangan.length > 250) {
+    res.status(400).json({ error: 'Keterangan maksimal 250 karakter.' });
+    return;
+  }
+  const waCheck = normalizeAndValidateWa(body.noWa);
+  if (waCheck.ok === false) {
+    res.status(400).json({ error: waCheck.error });
+    return;
+  }
+  try {
+    const updated = await updateKontakPengurus(id, {
+      nama,
+      jabatan,
+      noWa: waCheck.value,
+      keterangan,
+      ...(body.isUtama !== undefined ? { isUtama: Boolean(body.isUtama) } : {}),
+    });
+    if (!updated) {
+      res.status(404).json({ error: 'Kontak WhatsApp pengurus tidak ditemukan.' });
+      return;
+    }
+    res.json(updated);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'Gagal memperbarui kontak WhatsApp.';
+    res.status(400).json({ error: msg });
+  }
+});
+
+app.delete('/api/kontak-wa/:id', requireAuth, requireRoles(['admin', 'operator']), async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: 'ID kontak tidak valid.' });
+    return;
+  }
+  try {
+    const deleted = await deleteKontakPengurus(id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Kontak WhatsApp pengurus tidak ditemukan.' });
+      return;
+    }
+    res.json({ deleted: true });
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'Gagal menghapus kontak WhatsApp.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+// Pengumuman Terbaru
+app.get('/api/pengumuman', requireAuth, async (_req, res) => {
+  try {
+    const rows = await listPengumuman(false);
+    res.json(rows);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'Gagal memuat daftar pengumuman.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+app.post('/api/pengumuman', requireAuth, requireRoles(['admin', 'operator']), async (req, res) => {
+  const body = req.body ?? {};
+  const tanggal = typeof body.tanggal === 'string' ? body.tanggal.trim() : '';
+  const judul = typeof body.judul === 'string' ? body.judul.trim() : '';
+  const isi = typeof body.isi === 'string' ? body.isi.trim() : '';
+  if (!tanggal || tanggal.length > 30) {
+    res.status(400).json({ error: 'Tanggal pengumuman wajib diisi.' });
+    return;
+  }
+  if (!judul || judul.length > 150) {
+    res.status(400).json({ error: 'Judul pengumuman wajib diisi (maksimal 150 karakter).' });
+    return;
+  }
+  if (!isi || isi.length > 2000) {
+    res.status(400).json({ error: 'Isi pengumuman wajib diisi (maksimal 2000 karakter).' });
+    return;
+  }
+  try {
+    const created = await createPengumuman({
+      tanggal,
+      judul,
+      isi,
+      aktif: body.aktif !== undefined ? Boolean(body.aktif) : true,
+    });
+    res.status(201).json(created);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'Gagal menambahkan pengumuman.';
+    res.status(400).json({ error: msg });
+  }
+});
+
+app.put('/api/pengumuman/:id', requireAuth, requireRoles(['admin', 'operator']), async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: 'ID pengumuman tidak valid.' });
+    return;
+  }
+  const body = req.body ?? {};
+  const tanggal = typeof body.tanggal === 'string' ? body.tanggal.trim() : '';
+  const judul = typeof body.judul === 'string' ? body.judul.trim() : '';
+  const isi = typeof body.isi === 'string' ? body.isi.trim() : '';
+  if (!tanggal || tanggal.length > 30) {
+    res.status(400).json({ error: 'Tanggal pengumuman wajib diisi.' });
+    return;
+  }
+  if (!judul || judul.length > 150) {
+    res.status(400).json({ error: 'Judul pengumuman wajib diisi (maksimal 150 karakter).' });
+    return;
+  }
+  if (!isi || isi.length > 2000) {
+    res.status(400).json({ error: 'Isi pengumuman wajib diisi (maksimal 2000 karakter).' });
+    return;
+  }
+  try {
+    const updated = await updatePengumuman(id, {
+      tanggal,
+      judul,
+      isi,
+      ...(body.aktif !== undefined ? { aktif: Boolean(body.aktif) } : {}),
+    });
+    if (!updated) {
+      res.status(404).json({ error: 'Pengumuman tidak ditemukan.' });
+      return;
+    }
+    res.json(updated);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'Gagal memperbarui pengumuman.';
+    res.status(400).json({ error: msg });
+  }
+});
+
+app.delete('/api/pengumuman/:id', requireAuth, requireRoles(['admin', 'operator']), async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: 'ID pengumuman tidak valid.' });
+    return;
+  }
+  try {
+    const deleted = await deletePengumuman(id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Pengumuman tidak ditemukan.' });
+      return;
+    }
+    res.json({ deleted: true });
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'Gagal menghapus pengumuman.';
+    res.status(500).json({ error: msg });
+  }
+});
+
 app.get('/api/backup', requireAuth, requireRoles(['admin']), async (_req, res) => {
   try {
     const backup = await exportFullBackup();
@@ -596,6 +855,58 @@ app.get('/api/backup', requireAuth, requireRoles(['admin']), async (_req, res) =
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : 'Gagal mengekspor backup.';
     res.status(500).json({ error: msg });
+  }
+});
+
+app.post('/api/import/csv', requireAuth, requireRoles(['admin', 'operator']), async (req: AuthRequest, res) => {
+  const { csvText, mode } = req.body ?? {};
+  if (!csvText || typeof csvText !== 'string') {
+    res.status(400).json({ error: 'Konten file CSV tidak ditemukan.' });
+    return;
+  }
+  const importMode: 'merge' | 'replace' = mode === 'replace' ? 'replace' : 'merge';
+  if (importMode === 'replace' && req.dbUser?.role !== 'admin') {
+    res.status(403).json({ error: 'Hanya Admin (Ketua RT) yang dapat mengganti seluruh data database.' });
+    return;
+  }
+  try {
+    const parsed = parsePendudukCSV(csvText);
+    const result = await importDatabasePayload(parsed.payload, importMode);
+    res.json({
+      ...result,
+      warnings: parsed.warnings,
+      mode: importMode,
+    });
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'Gagal mengimpor file CSV.';
+    res.status(400).json({ error: msg });
+  }
+});
+
+app.post('/api/import/json', requireAuth, requireRoles(['admin']), async (req, res) => {
+  const { jsonText, mode } = req.body ?? {};
+  const rawString =
+    typeof jsonText === 'string'
+      ? jsonText
+      : req.body?.data
+      ? JSON.stringify(req.body)
+      : '';
+  if (!rawString) {
+    res.status(400).json({ error: 'Konten file backup JSON tidak ditemukan.' });
+    return;
+  }
+  const importMode: 'merge' | 'replace' = mode === 'replace' ? 'replace' : 'merge';
+  try {
+    const parsed = parseBackupJSON(rawString);
+    const result = await importDatabasePayload(parsed.payload, importMode);
+    res.json({
+      ...result,
+      warnings: parsed.warnings,
+      mode: importMode,
+    });
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'Gagal mengimpor file JSON.';
+    res.status(400).json({ error: msg });
   }
 });
 
@@ -618,7 +929,7 @@ async function startServer() {
 
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, '0.0.0.0', () => {
-    console.log(`SIWARGA Singowignyo server listening on http://0.0.0.0:${port}`);
+    console.log(`SIWARGA RW 02 server listening on http://0.0.0.0:${port}`);
   });
 }
 

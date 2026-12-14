@@ -138,29 +138,29 @@ export const BantuanView: React.FC<BantuanViewProps> = ({
 
   return (
     <div className="space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1 flex-wrap">
           <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama penerima, NIK, keterangan..."
-              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
+              className="w-full min-h-[44px] pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
             />
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl overflow-x-auto">
             {(['semua', ...JENIS_BANSOS] as const).map((tab) => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setJenisFilter(tab)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   jenisFilter === tab
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {tab === 'semua' ? 'Semua' : tab}
@@ -171,7 +171,7 @@ export const BantuanView: React.FC<BantuanViewProps> = ({
           <select
             value={tahunFilter}
             onChange={(e) => setTahunFilter(e.target.value)}
-            className="px-3 py-2 text-xs font-semibold border border-slate-200 rounded-lg bg-white text-slate-700"
+            className="min-h-[44px] px-3 py-2 text-xs font-semibold border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200"
           >
             <option value="semua">Semua Tahun</option>
             {years.map((y) => (
@@ -186,7 +186,7 @@ export const BantuanView: React.FC<BantuanViewProps> = ({
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Bantuan</span>
@@ -195,23 +195,23 @@ export const BantuanView: React.FC<BantuanViewProps> = ({
       </div>
 
       {/* Summary Strip */}
-      <div className="bg-white border border-slate-200 rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs">
-        <span className="text-slate-600">
-          Menampilkan <strong className="font-mono tabular-nums text-slate-900">{filtered.length}</strong> catatan penyaluran bantuan sosial
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs shadow-xs">
+        <span className="text-slate-600 dark:text-slate-300">
+          Menampilkan <strong className="font-mono tabular-nums text-slate-900 dark:text-white">{filtered.length}</strong> catatan penyaluran bantuan sosial
         </span>
-        <span className="text-slate-600">
+        <span className="text-slate-600 dark:text-slate-300">
           Total Nilai Tersalurkan:{' '}
-          <strong className="font-mono tabular-nums text-teal-700 text-sm">
+          <strong className="font-mono tabular-nums text-teal-700 dark:text-teal-400 text-sm">
             {formatRupiah(totalNilaiFiltered)}
           </strong>
         </span>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Memuat data bantuan sosial...</div>
+          <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">Memuat data bantuan sosial...</div>
         ) : filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-500">
+          <div className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
             Belum ada catatan penerima bantuan sosial sesuai filter.
           </div>
         ) : (
@@ -219,45 +219,45 @@ export const BantuanView: React.FC<BantuanViewProps> = ({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                    <th className="py-3 px-4">Penerima</th>
-                    <th className="py-3 px-4">NIK</th>
-                    <th className="py-3 px-4">Jenis Bansos</th>
-                    <th className="py-3 px-4">Tahun</th>
-                    <th className="py-3 px-4 text-right">Nilai</th>
-                    <th className="py-3 px-4">Keterangan</th>
-                    {canEdit && <th className="py-3 px-4 text-right">Aksi</th>}
+                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <th className="py-3.5 px-4">Penerima</th>
+                    <th className="py-3.5 px-4">NIK</th>
+                    <th className="py-3.5 px-4">Jenis Bansos</th>
+                    <th className="py-3.5 px-4">Tahun</th>
+                    <th className="py-3.5 px-4 text-right">Nilai</th>
+                    <th className="py-3.5 px-4">Keterangan</th>
+                    {canEdit && <th className="py-3.5 px-4 text-right">Aksi</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                   {filtered.map((b) => (
-                    <tr key={b.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-4">
-                        <p className="font-semibold text-slate-900">{b.namaWarga}</p>
-                        <p className="text-xs text-slate-500 truncate max-w-xs">{b.alamat}</p>
+                    <tr key={b.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
+                      <td className="py-3.5 px-4">
+                        <p className="font-semibold text-slate-900 dark:text-white">{b.namaWarga}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-xs">{b.alamat}</p>
                       </td>
-                      <td className="py-3 px-4 font-mono tabular-nums text-xs text-slate-700">
+                      <td className="py-3.5 px-4 font-mono tabular-nums text-xs text-slate-700 dark:text-slate-300">
                         {b.nik}
                       </td>
-                      <td className="py-3 px-4 text-xs font-semibold text-teal-700">
+                      <td className="py-3.5 px-4 text-xs font-semibold text-teal-700 dark:text-teal-400">
                         {b.jenisBantuan}
                       </td>
-                      <td className="py-3 px-4 font-mono tabular-nums text-xs text-slate-700">
+                      <td className="py-3.5 px-4 font-mono tabular-nums text-xs text-slate-700 dark:text-slate-300">
                         {b.tahun}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-xs font-semibold text-slate-900">
+                      <td className="py-3.5 px-4 text-right font-mono tabular-nums text-xs font-semibold text-slate-900 dark:text-white">
                         {formatRupiah(b.nilai)}
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-600 max-w-xs truncate">
+                      <td className="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-400 max-w-xs truncate">
                         {b.keterangan || '—'}
                       </td>
                       {canEdit && (
-                        <td className="py-3 px-4 text-right">
+                        <td className="py-3.5 px-4 text-right">
                           <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => openEdit(b)}
-                              className="p-1.5 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+                              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                               title="Edit"
                             >
                               <Pencil className="w-4 h-4" />
@@ -265,7 +265,7 @@ export const BantuanView: React.FC<BantuanViewProps> = ({
                             <button
                               type="button"
                               onClick={() => handleDelete(b.id)}
-                              className="p-1.5 rounded-md text-slate-500 hover:text-red-700 hover:bg-red-50 cursor-pointer"
+                              className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 cursor-pointer"
                               title="Hapus"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -279,36 +279,36 @@ export const BantuanView: React.FC<BantuanViewProps> = ({
               </table>
             </div>
 
-            <div className="md:hidden divide-y divide-slate-100">
+            <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
               {filtered.map((b) => (
                 <div key={b.id} className="p-4 space-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 truncate">{b.namaWarga}</p>
-                      <p className="text-xs font-mono tabular-nums text-slate-500">
+                      <p className="text-base font-bold text-slate-900 dark:text-white truncate">{b.namaWarga}</p>
+                      <p className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
                         {b.jenisBantuan} · {b.tahun}
                       </p>
                     </div>
-                    <span className="text-sm font-mono tabular-nums font-bold text-teal-700 shrink-0">
+                    <span className="text-sm font-mono tabular-nums font-bold text-teal-700 dark:text-teal-400 shrink-0">
                       {formatRupiah(b.nilai)}
                     </span>
                   </div>
                   {b.keterangan && (
-                    <p className="text-xs text-slate-600">{b.keterangan}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">{b.keterangan}</p>
                   )}
                   {canEdit && (
                     <div className="flex justify-end gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => openEdit(b)}
-                        className="px-3 py-1 text-xs font-semibold text-slate-700 border border-slate-200 rounded-md cursor-pointer"
+                        className="min-h-[40px] px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDelete(b.id)}
-                        className="px-3 py-1 text-xs font-semibold text-red-700 border border-red-200 rounded-md cursor-pointer"
+                        className="min-h-[40px] px-3.5 py-1.5 text-xs font-semibold text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded-lg cursor-pointer"
                       >
                         Hapus
                       </button>
@@ -329,20 +329,20 @@ export const BantuanView: React.FC<BantuanViewProps> = ({
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {formError && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+            <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300">
               {formError}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Warga Penerima
             </label>
             <select
               required
               value={pendudukId}
               onChange={(e) => setPendudukId(Number(e.target.value))}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
+              className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
             >
               <option value={0}>-- Pilih Warga --</option>
               {livingWarga.map((w) => (
@@ -355,13 +355,13 @@ export const BantuanView: React.FC<BantuanViewProps> = ({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Jenis Bantuan
               </label>
               <select
                 value={jenisBantuan}
                 onChange={(e) => setJenisBantuan(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
+                className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               >
                 {JENIS_BANSOS.map((j) => (
                   <option key={j} value={j}>{j}</option>
@@ -369,7 +369,7 @@ export const BantuanView: React.FC<BantuanViewProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Tahun Penyaluran
               </label>
               <input
@@ -379,13 +379,13 @@ export const BantuanView: React.FC<BantuanViewProps> = ({
                 max={2040}
                 value={tahun}
                 onChange={(e) => setTahun(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg"
+                className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Nilai / Nominal Bantuan (Rp)
             </label>
             <input
@@ -395,12 +395,12 @@ export const BantuanView: React.FC<BantuanViewProps> = ({
               step={1000}
               value={nilai}
               onChange={(e) => setNilai(e.target.value)}
-              className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg"
+              className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Keterangan / Tahap
             </label>
             <textarea
@@ -408,22 +408,22 @@ export const BantuanView: React.FC<BantuanViewProps> = ({
               value={keterangan}
               onChange={(e) => setKeterangan(e.target.value)}
               placeholder="Contoh: PKH Tahap 2 / Sembako Kelurahan Singotrunan"
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg"
+              className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+              className="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer"
+              className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl cursor-pointer"
             >
               {saving ? 'Menyimpan...' : 'Simpan Bantuan'}
             </button>

@@ -179,7 +179,7 @@ export const IuranView: React.FC<IuranViewProps> = ({
   return (
     <div className="space-y-5">
       {bannerMsg && (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-xs text-emerald-800">
+        <div className="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-sm text-emerald-800 dark:text-emerald-300">
           <span>{bannerMsg}</span>
           <button
             type="button"
@@ -191,24 +191,24 @@ export const IuranView: React.FC<IuranViewProps> = ({
         </div>
       )}
 
-      <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2.5 flex-1">
             <div className="relative flex-1 min-w-[200px] max-w-xs">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari nama warga..."
-                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[44px] pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
               />
             </div>
 
             <select
               value={bulanFilter}
               onChange={(e) => setBulanFilter(e.target.value)}
-              className="px-3 py-2 text-xs font-semibold border border-slate-200 rounded-lg bg-white text-slate-700"
+              className="min-h-[44px] px-3 py-2 text-xs font-semibold border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200"
             >
               <option value="semua">Semua Bulan</option>
               {NAMA_BULAN.map((b, idx) => (
@@ -221,7 +221,7 @@ export const IuranView: React.FC<IuranViewProps> = ({
             <select
               value={tahunFilter}
               onChange={(e) => setTahunFilter(e.target.value)}
-              className="px-3 py-2 text-xs font-semibold border border-slate-200 rounded-lg bg-white text-slate-700"
+              className="min-h-[44px] px-3 py-2 text-xs font-semibold border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200"
             >
               <option value="semua">Semua Tahun</option>
               {[2025, 2026, 2027].map((y) => (
@@ -234,7 +234,7 @@ export const IuranView: React.FC<IuranViewProps> = ({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'semua' | 'lunas' | 'belum')}
-              className="px-3 py-2 text-xs font-semibold border border-slate-200 rounded-lg bg-white text-slate-700"
+              className="min-h-[44px] px-3 py-2 text-xs font-semibold border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200"
             >
               <option value="semua">Semua Status</option>
               <option value="lunas">Lunas</option>
@@ -247,7 +247,7 @@ export const IuranView: React.FC<IuranViewProps> = ({
               <button
                 type="button"
                 onClick={handleGenerateBills}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
               >
                 <CalendarPlus className="w-4 h-4" />
                 <span>Buat Tagihan Bulanan</span>
@@ -255,7 +255,7 @@ export const IuranView: React.FC<IuranViewProps> = ({
               <button
                 type="button"
                 onClick={openCreate}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 <span>Input Pembayaran</span>
@@ -265,16 +265,16 @@ export const IuranView: React.FC<IuranViewProps> = ({
         </div>
 
         {/* Jenis Iuran Tabs */}
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto w-fit max-w-full">
+        <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl overflow-x-auto w-fit max-w-full">
           {(['semua', 'Kas RT', 'Sampah', 'Keamanan', 'Sosial'] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setJenisFilter(tab)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 jenisFilter === tab
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               {tab === 'semua' ? 'Semua Pos Iuran' : tab}
@@ -285,35 +285,35 @@ export const IuranView: React.FC<IuranViewProps> = ({
 
       {/* Summary Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-xs">
           <div>
-            <p className="text-xs text-slate-500">Total Terbayar (Lunas)</p>
-            <p className="text-lg font-bold font-mono tabular-nums text-emerald-700 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Total Terbayar (Lunas)</p>
+            <p className="text-lg font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-400 mt-0.5">
               {formatRupiah(summary.totalLunas)}
             </p>
           </div>
-          <span className="text-xs font-mono tabular-nums text-slate-500">
+          <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {summary.countLunas} transaksi
           </span>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-xs">
           <div>
-            <p className="text-xs text-slate-500">Total Tunggakan (Belum Lunas)</p>
-            <p className="text-lg font-bold font-mono tabular-nums text-red-700 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Total Tunggakan (Belum Lunas)</p>
+            <p className="text-lg font-bold font-mono tabular-nums text-red-700 dark:text-red-400 mt-0.5">
               {formatRupiah(summary.totalBelum)}
             </p>
           </div>
-          <span className="text-xs font-mono tabular-nums text-slate-500">
+          <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {summary.countBelum} tagihan
           </span>
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Memuat data iuran warga...</div>
+          <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">Memuat data iuran warga...</div>
         ) : filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-500">
+          <div className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
             Tidak ada data iuran untuk periode dan filter yang dipilih.
           </div>
         ) : (
@@ -321,50 +321,50 @@ export const IuranView: React.FC<IuranViewProps> = ({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                    <th className="py-3 px-4">Warga</th>
-                    <th className="py-3 px-4">Pos Iuran</th>
-                    <th className="py-3 px-4">Periode</th>
-                    <th className="py-3 px-4 text-right">Nominal</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4">Tgl Bayar</th>
-                    {canEdit && <th className="py-3 px-4 text-right">Aksi</th>}
+                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <th className="py-3.5 px-4">Warga</th>
+                    <th className="py-3.5 px-4">Pos Iuran</th>
+                    <th className="py-3.5 px-4">Periode</th>
+                    <th className="py-3.5 px-4 text-right">Nominal</th>
+                    <th className="py-3.5 px-4">Status</th>
+                    <th className="py-3.5 px-4">Tgl Bayar</th>
+                    {canEdit && <th className="py-3.5 px-4 text-right">Aksi</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                   {filtered.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-4">
-                        <p className="font-semibold text-slate-900">{item.namaWarga}</p>
-                        <p className="text-xs font-mono tabular-nums text-slate-500">{item.nik}</p>
+                    <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
+                      <td className="py-3.5 px-4">
+                        <p className="font-semibold text-slate-900 dark:text-white">{item.namaWarga}</p>
+                        <p className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">{item.nik}</p>
                       </td>
-                      <td className="py-3 px-4 text-xs font-semibold text-slate-800">
+                      <td className="py-3.5 px-4 text-xs font-semibold text-slate-800 dark:text-slate-200">
                         {item.namaIuran}
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-600">
+                      <td className="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-400">
                         {NAMA_BULAN[item.bulan - 1] ?? item.bulan} {item.tahun}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-xs font-semibold text-slate-900">
+                      <td className="py-3.5 px-4 text-right font-mono tabular-nums text-xs font-semibold text-slate-900 dark:text-white">
                         {formatRupiah(item.jumlah)}
                       </td>
-                      <td className="py-3 px-4 text-xs font-semibold">
-                        <span className={item.status === 'lunas' ? 'text-emerald-700' : 'text-red-700'}>
+                      <td className="py-3.5 px-4 text-xs font-semibold">
+                        <span className={item.status === 'lunas' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}>
                           {item.status === 'lunas' ? 'Lunas' : 'Belum Lunas'}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-xs font-mono tabular-nums text-slate-600">
+                      <td className="py-3.5 px-4 text-xs font-mono tabular-nums text-slate-600 dark:text-slate-400">
                         {formatTanggal(item.tanggalBayar)}
                       </td>
                       {canEdit && (
-                        <td className="py-3 px-4 text-right">
+                        <td className="py-3.5 px-4 text-right">
                           <div className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => handleToggleLunas(item)}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
+                              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
                                 item.status === 'belum'
                                   ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
                               }`}
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -373,7 +373,7 @@ export const IuranView: React.FC<IuranViewProps> = ({
                             <button
                               type="button"
                               onClick={() => handleDelete(item.id)}
-                              className="p-1.5 rounded-md text-slate-500 hover:text-red-700 hover:bg-red-50 cursor-pointer"
+                              className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 cursor-pointer"
                               title="Hapus"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -387,23 +387,23 @@ export const IuranView: React.FC<IuranViewProps> = ({
               </table>
             </div>
 
-            <div className="md:hidden divide-y divide-slate-100">
+            <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
               {filtered.map((item) => (
                 <div key={item.id} className="p-4 space-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 truncate">{item.namaWarga}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-base font-bold text-slate-900 dark:text-white truncate">{item.namaWarga}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {item.namaIuran} · {NAMA_BULAN[item.bulan - 1]} {item.tahun}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-sm font-mono tabular-nums font-bold text-slate-900">
+                      <p className="text-sm font-mono tabular-nums font-bold text-slate-900 dark:text-white">
                         {formatRupiah(item.jumlah)}
                       </p>
                       <p
                         className={`text-xs font-semibold ${
-                          item.status === 'lunas' ? 'text-emerald-700' : 'text-red-700'
+                          item.status === 'lunas' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'
                         }`}
                       >
                         {item.status === 'lunas' ? 'Lunas' : 'Belum Lunas'}
@@ -415,10 +415,10 @@ export const IuranView: React.FC<IuranViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleToggleLunas(item)}
-                        className={`px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
+                        className={`min-h-[40px] px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer ${
                           item.status === 'belum'
                             ? 'bg-emerald-700 text-white'
-                            : 'bg-slate-100 text-slate-700'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
                         }`}
                       >
                         {item.status === 'belum' ? 'Tandai Lunas' : 'Ubah ke Belum'}
@@ -440,20 +440,20 @@ export const IuranView: React.FC<IuranViewProps> = ({
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {formError && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+            <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300">
               {formError}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Nama Warga / Kepala Keluarga
             </label>
             <select
               required
               value={pendudukId}
               onChange={(e) => setPendudukId(Number(e.target.value))}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
+              className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
             >
               <option value={0}>-- Pilih Warga --</option>
               {livingWarga.map((w) => (
@@ -466,14 +466,14 @@ export const IuranView: React.FC<IuranViewProps> = ({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Jenis Iuran
               </label>
               <select
                 required
                 value={jenisIuranId}
                 onChange={(e) => handleJenisSelect(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
+                className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               >
                 {jenisIuranList.map((j) => (
                   <option key={j.id} value={j.id}>
@@ -483,7 +483,7 @@ export const IuranView: React.FC<IuranViewProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Jumlah (Rp)
               </label>
               <input
@@ -493,18 +493,18 @@ export const IuranView: React.FC<IuranViewProps> = ({
                 step={1000}
                 value={jumlah}
                 onChange={(e) => setJumlah(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg"
+                className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Bulan</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Bulan</label>
               <select
                 value={bulan}
                 onChange={(e) => setBulan(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
+                className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               >
                 {NAMA_BULAN.map((b, idx) => (
                   <option key={b} value={idx + 1}>{b}</option>
@@ -512,24 +512,24 @@ export const IuranView: React.FC<IuranViewProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Tahun</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tahun</label>
               <input
                 type="number"
                 required
                 value={tahun}
                 onChange={(e) => setTahun(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg"
+                className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Status</label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as 'lunas' | 'belum')}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
+                className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               >
                 <option value="lunas">Lunas</option>
                 <option value="belum">Belum Lunas</option>
@@ -537,7 +537,7 @@ export const IuranView: React.FC<IuranViewProps> = ({
             </div>
             {status === 'lunas' && (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Tanggal Bayar
                 </label>
                 <input
@@ -545,24 +545,24 @@ export const IuranView: React.FC<IuranViewProps> = ({
                   required
                   value={tanggalBayar}
                   onChange={(e) => setTanggalBayar(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl"
                 />
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+              className="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer"
+              className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl cursor-pointer"
             >
               {saving ? 'Menyimpan...' : 'Simpan Pembayaran'}
             </button>

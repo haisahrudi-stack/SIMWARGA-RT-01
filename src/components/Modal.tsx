@@ -31,24 +31,28 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 p-0 sm:p-4 no-print"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4 no-print"
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`w-full ${maxWidthClass} bg-white border border-slate-200 rounded-t-xl sm:rounded-xl max-h-[92vh] flex flex-col overflow-hidden`}
+        className={`w-full ${maxWidthClass} bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-lg`}
       >
-        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-200 shrink-0">
+        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
           <div className="min-w-0">
-            <h3 className="text-base font-bold text-slate-900 truncate">{title}</h3>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
+              {title}
+            </h3>
             {subtitle && (
-              <p className="text-xs text-slate-500 mt-0.5 truncate">{subtitle}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                {subtitle}
+              </p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
             aria-label="Tutup dialog"
           >
             <X className="w-4 h-4" />

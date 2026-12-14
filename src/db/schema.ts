@@ -1,5 +1,6 @@
 import { relations } from 'drizzle-orm';
 import {
+  boolean,
   integer,
   numeric,
   pgTable,
@@ -98,6 +99,27 @@ export const surat = pgTable('surat', {
   tanggal: text('tanggal').notNull(),
   keperluan: text('keperluan').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const kontakPengurus = pgTable('kontak_pengurus', {
+  id: serial('id').primaryKey(),
+  nama: text('nama').notNull(),
+  jabatan: text('jabatan').notNull(),
+  noWa: text('no_wa').notNull(),
+  keterangan: text('keterangan').default('').notNull(),
+  isUtama: boolean('is_utama').default(false).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+export const pengumuman = pgTable('pengumuman', {
+  id: serial('id').primaryKey(),
+  tanggal: text('tanggal').notNull(),
+  judul: text('judul').notNull(),
+  isi: text('isi').notNull(),
+  aktif: boolean('aktif').default(true).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 
 export const kartuKeluargaRelations = relations(kartuKeluarga, ({ many }) => ({

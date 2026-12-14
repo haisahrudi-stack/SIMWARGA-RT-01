@@ -279,29 +279,29 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
 
   return (
     <div className="space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari NIK, nama warga, pekerjaan..."
-              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
+              className="w-full min-h-[44px] pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
             />
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl overflow-x-auto">
             {tabs.map((t) => (
               <button
                 key={t.key}
                 type="button"
                 onClick={() => setStatusFilter(t.key)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   statusFilter === t.key
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {t.label}
@@ -314,7 +314,7 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Warga</span>
@@ -322,62 +322,62 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
         )}
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Memuat data penduduk...</div>
+          <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">Memuat data penduduk...</div>
         ) : filtered.length === 0 ? (
           <div className="p-10 text-center">
-            <p className="text-sm font-semibold text-slate-700">Tidak ada data penduduk pada kategori ini.</p>
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Tidak ada data penduduk pada kategori ini.</p>
           </div>
         ) : (
           <>
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                    <th className="py-3 px-4">NIK</th>
-                    <th className="py-3 px-4">Nama Lengkap</th>
-                    <th className="py-3 px-4">L/P · Usia</th>
-                    <th className="py-3 px-4">Hubungan KK</th>
-                    <th className="py-3 px-4">Pekerjaan</th>
-                    <th className="py-3 px-4">Status</th>
-                    {canEdit && <th className="py-3 px-4 text-right">Aksi</th>}
+                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <th className="py-3.5 px-4">NIK</th>
+                    <th className="py-3.5 px-4">Nama Lengkap</th>
+                    <th className="py-3.5 px-4">L/P · Usia</th>
+                    <th className="py-3.5 px-4">Hubungan KK</th>
+                    <th className="py-3.5 px-4">Pekerjaan</th>
+                    <th className="py-3.5 px-4">Status</th>
+                    {canEdit && <th className="py-3.5 px-4 text-right">Aksi</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                   {filtered.map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-4 font-mono tabular-nums text-xs text-slate-700">
+                    <tr key={p.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
+                      <td className="py-3.5 px-4 font-mono tabular-nums text-xs text-slate-700 dark:text-slate-300">
                         {p.nik}
                       </td>
-                      <td className="py-3 px-4">
-                        <p className="font-semibold text-slate-900">{p.nama}</p>
-                        <p className="text-xs text-slate-500">
+                      <td className="py-3.5 px-4">
+                        <p className="font-semibold text-slate-900 dark:text-white">{p.nama}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           KK: <span className="font-mono tabular-nums">{p.noKk}</span>
                         </p>
                       </td>
-                      <td className="py-3 px-4 text-xs font-mono tabular-nums text-slate-700">
+                      <td className="py-3.5 px-4 text-xs font-mono tabular-nums text-slate-700 dark:text-slate-300">
                         {p.jenisKelamin} · {hitungUmur(p.tanggalLahir)} th
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-700">{p.hubunganKeluarga}</td>
-                      <td className="py-3 px-4 text-xs text-slate-700">{p.pekerjaan}</td>
-                      <td className="py-3 px-4 text-xs">
+                      <td className="py-3.5 px-4 text-xs text-slate-700 dark:text-slate-300">{p.hubunganKeluarga}</td>
+                      <td className="py-3.5 px-4 text-xs text-slate-700 dark:text-slate-300">{p.pekerjaan}</td>
+                      <td className="py-3.5 px-4 text-xs">
                         <span className={`font-semibold ${statusHidupColorClass(p.statusHidup)}`}>
                           {statusHidupLabel(p.statusHidup)}
                         </span>
                         {p.statusHidup === 'meninggal' && p.tanggalMeninggal && (
-                          <p className="text-[11px] text-slate-500 font-mono tabular-nums">
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                             Wafat: {formatTanggal(p.tanggalMeninggal)}
                           </p>
                         )}
                       </td>
                       {canEdit && (
-                        <td className="py-3 px-4 text-right">
+                        <td className="py-3.5 px-4 text-right">
                           <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => openMutasiModal(p)}
-                              className="p-1.5 rounded-md text-slate-600 hover:text-teal-700 hover:bg-slate-100 cursor-pointer"
+                              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                               title="Ubah Status Hidup / Mutasi"
                             >
                               <RefreshCw className="w-4 h-4" />
@@ -385,7 +385,7 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
                             <button
                               type="button"
                               onClick={() => openEdit(p)}
-                              className="p-1.5 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+                              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                               title="Edit Data Warga"
                             >
                               <Pencil className="w-4 h-4" />
@@ -393,7 +393,7 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
                             <button
                               type="button"
                               onClick={() => handleDelete(p)}
-                              className="p-1.5 rounded-md text-slate-500 hover:text-red-700 hover:bg-red-50 cursor-pointer"
+                              className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 cursor-pointer"
                               title="Hapus Data"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -407,13 +407,13 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
               </table>
             </div>
 
-            <div className="lg:hidden divide-y divide-slate-100">
+            <div className="lg:hidden divide-y divide-slate-100 dark:divide-slate-800">
               {filtered.map((p) => (
                 <div key={p.id} className="p-4 space-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 truncate">{p.nama}</p>
-                      <p className="text-xs font-mono tabular-nums text-slate-500 mt-0.5">
+                      <p className="text-base font-bold text-slate-900 dark:text-white truncate">{p.nama}</p>
+                      <p className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 mt-0.5">
                         NIK: {p.nik}
                       </p>
                     </div>
@@ -421,7 +421,7 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
                       {statusHidupLabel(p.statusHidup)}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
                     {p.hubunganKeluarga} · {p.jenisKelamin === 'L' ? 'Laki-laki' : 'Perempuan'} ({hitungUmur(p.tanggalLahir)} th) · {p.pekerjaan}
                   </p>
                   {canEdit && (
@@ -429,17 +429,17 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
                       <button
                         type="button"
                         onClick={() => openMutasiModal(p)}
-                        className="px-3 py-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-md cursor-pointer"
+                        className="min-h-[40px] px-3.5 py-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 rounded-lg cursor-pointer"
                       >
                         Status / Mutasi
                       </button>
                       <button
                         type="button"
                         onClick={() => openEdit(p)}
-                        className="p-1.5 text-slate-600 border border-slate-200 rounded-md cursor-pointer"
+                        className="min-h-[40px] min-w-[40px] flex items-center justify-center p-2 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer"
                         aria-label="Edit warga"
                       >
-                        <Pencil className="w-3.5 h-3.5" />
+                        <Pencil className="w-4 h-4" />
                       </button>
                     </div>
                   )}
@@ -460,21 +460,21 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {formError && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+            <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300">
               {formError}
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Kartu Keluarga (KK)
               </label>
               <select
                 required
                 value={kkId}
                 onChange={(e) => setKkId(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
               >
                 <option value={0}>-- Pilih KK --</option>
                 {kkList.map((kk) => (
@@ -485,7 +485,7 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 NIK (16 Digit)
               </label>
               <input
@@ -495,14 +495,14 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
                 value={nik}
                 onChange={(e) => setNik(e.target.value.replace(/\D/g, ''))}
                 placeholder="351016xxxxxxxxxx"
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Nama Lengkap
               </label>
               <input
@@ -510,17 +510,17 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
                 required
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[44px] px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Jenis Kelamin
               </label>
               <select
                 value={jenisKelamin}
                 onChange={(e) => setJenisKelamin(e.target.value as 'L' | 'P')}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
               >
                 <option value="L">Laki-laki (L)</option>
                 <option value="P">Perempuan (P)</option>
@@ -530,7 +530,7 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Tempat Lahir
               </label>
               <input
@@ -538,11 +538,11 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
                 required
                 value={tempatLahir}
                 onChange={(e) => setTempatLahir(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[44px] px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Tanggal Lahir
               </label>
               <input
@@ -550,18 +550,18 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
                 required
                 value={tanggalLahir}
                 onChange={(e) => setTanggalLahir(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Agama</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Agama</label>
               <select
                 value={agama}
                 onChange={(e) => setAgama(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
+                className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               >
                 {AGAMA_OPTIONS.map((a) => (
                   <option key={a} value={a}>{a}</option>
@@ -569,11 +569,11 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Pendidikan</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Pendidikan</label>
               <select
                 value={pendidikan}
                 onChange={(e) => setPendidikan(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
+                className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               >
                 {PENDIDIKAN_OPTIONS.map((pd) => (
                   <option key={pd} value={pd}>{pd}</option>
@@ -581,11 +581,11 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Status Kawin</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Status Kawin</label>
               <select
                 value={statusKawin}
                 onChange={(e) => setStatusKawin(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
+                className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               >
                 <option value="Belum Kawin">Belum Kawin</option>
                 <option value="Kawin">Kawin</option>
@@ -597,21 +597,21 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Pekerjaan</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Pekerjaan</label>
               <input
                 type="text"
                 required
                 value={pekerjaan}
                 onChange={(e) => setPekerjaan(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg"
+                className="w-full min-h-[44px] px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Hubungan Keluarga</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Hubungan Keluarga</label>
               <select
                 value={hubunganKeluarga}
                 onChange={(e) => setHubunganKeluarga(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
+                className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               >
                 {HUBUNGAN_OPTIONS.map((h) => (
                   <option key={h} value={h}>{h}</option>
@@ -619,13 +619,13 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Status Hidup / Mutasi</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Status Hidup / Mutasi</label>
               <select
                 value={statusHidup}
                 onChange={(e) =>
                   setStatusHidup(e.target.value as 'aktif' | 'meninggal' | 'pindah' | 'datang')
                 }
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
+                className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               >
                 <option value="aktif">Aktif</option>
                 <option value="datang">Pendatang</option>
@@ -637,21 +637,21 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
 
           {statusHidup === 'meninggal' && (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Tanggal Meninggal
               </label>
               <input
                 type="date"
                 value={tanggalMeninggal}
                 onChange={(e) => setTanggalMeninggal(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg"
+                className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl"
               />
             </div>
           )}
 
           {statusHidup !== 'aktif' && (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Keterangan Mutasi
               </label>
               <input
@@ -659,23 +659,23 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
                 value={keteranganMutasi}
                 onChange={(e) => setKeteranganMutasi(e.target.value)}
                 placeholder="Contoh: Pindah ke Kelurahan Tukangkayu / Sakit usia lanjut"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg"
+                className="w-full min-h-[44px] px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl"
               />
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+              className="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-lg cursor-pointer"
+              className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-xl cursor-pointer"
             >
               {saving ? 'Menyimpan...' : 'Simpan Data'}
             </button>
@@ -692,13 +692,13 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
       >
         <form onSubmit={handleSaveMutasi} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Status Warga</label>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Status Warga</label>
             <select
               value={mutasiStatus}
               onChange={(e) =>
                 setMutasiStatus(e.target.value as 'aktif' | 'meninggal' | 'pindah' | 'datang')
               }
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
+              className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
             >
               <option value="aktif">Aktif</option>
               <option value="datang">Pendatang (Baru Masuk)</option>
@@ -710,7 +710,7 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
           {mutasiStatus !== 'aktif' && (
             <>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   {mutasiStatus === 'meninggal' ? 'Tanggal Meninggal' : 'Tanggal Mutasi'}
                 </label>
                 <input
@@ -718,11 +718,11 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
                   required
                   value={mutasiTanggal}
                   onChange={(e) => setMutasiTanggal(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Keterangan
                 </label>
                 <input
@@ -730,24 +730,24 @@ export const PendudukView: React.FC<PendudukViewProps> = ({
                   value={mutasiKeterangan}
                   onChange={(e) => setMutasiKeterangan(e.target.value)}
                   placeholder="Catatan mutasi atau keterangan tambahan..."
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl"
                 />
               </div>
             </>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setMutasiTarget(null)}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+              className="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer"
+              className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl cursor-pointer"
             >
               Simpan Perubahan
             </button>

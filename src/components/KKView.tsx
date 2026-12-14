@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Eye, Pencil, Plus, Search, Trash2, UserPlus } from 'lucide-react';
+import { Eye, Pencil, Plus, Search, Trash2, Upload, UserPlus } from 'lucide-react';
 import type { KKDetailItem, KartuKeluargaItem, PendudukItem, UserRole } from '../types.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { Modal } from './Modal.tsx';
+import { ImportDataModal } from './ImportDataModal.tsx';
 import { hitungUmur, statusHidupColorClass, statusHidupLabel } from '../utils/format.ts';
 
 interface KKViewProps {
@@ -41,6 +42,9 @@ export const KKView: React.FC<KKViewProps> = ({
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailData, setDetailData] = useState<KKDetailItem | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+
+  const [importOpen, setImportOpen] = useState(false);
+  const [importMsg, setImportMsg] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -136,28 +140,41 @@ export const KKView: React.FC<KKViewProps> = ({
 
   return (
     <div className="space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {importMsg && (
+        <div className="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-2xl px-4 py-3 flex items-center justify-between text-sm text-emerald-800 dark:text-emerald-300">
+          <span>{importMsg}</span>
+          <button
+            type="button"
+            onClick={() => setImportMsg(null)}
+            className="font-semibold underline cursor-pointer"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
+
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari No. KK, kepala keluarga, atau alamat..."
-              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
+              className="w-full min-h-[44px] pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
             />
           </div>
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl self-start">
             {(['semua', 'aktif', 'pindah'] as const).map((tab) => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setStatusFilter(tab)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap capitalize ${
+                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap capitalize ${
                   statusFilter === tab
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {tab}
@@ -167,29 +184,39 @@ export const KKView: React.FC<KKViewProps> = ({
         </div>
 
         {canEdit && (
-          <button
-            type="button"
-            onClick={openCreate}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Tambah KK</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setImportOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 text-xs font-semibold text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 hover:bg-teal-100 dark:hover:bg-teal-900/60 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Upload className="w-4 h-4" />
+              <span>Impor CSV / JSON</span>
+            </button>
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Tambah KK</span>
+            </button>
+          </div>
         )}
       </div>
 
       {/* Table Desktop / Cards Mobile */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Memuat data Kartu Keluarga...</div>
+          <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">Memuat data Kartu Keluarga...</div>
         ) : filtered.length === 0 ? (
           <div className="p-10 text-center">
-            <p className="text-sm font-semibold text-slate-700">Belum ada data Kartu Keluarga sesuai filter.</p>
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Belum ada data Kartu Keluarga sesuai filter.</p>
             {canEdit && (
               <button
                 type="button"
                 onClick={openCreate}
-                className="mt-3 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer"
+                className="mt-3 min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl cursor-pointer"
               >
                 Tambah KK Pertama
               </button>
@@ -201,45 +228,45 @@ export const KKView: React.FC<KKViewProps> = ({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                    <th className="py-3 px-4">No. KK</th>
-                    <th className="py-3 px-4">Kepala Keluarga</th>
-                    <th className="py-3 px-4">Alamat</th>
-                    <th className="py-3 px-4">No. HP</th>
-                    <th className="py-3 px-4 text-right">Anggota</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4 text-right">Aksi</th>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <th className="py-3.5 px-4">No. KK</th>
+                    <th className="py-3.5 px-4">Kepala Keluarga</th>
+                    <th className="py-3.5 px-4">Alamat</th>
+                    <th className="py-3.5 px-4">No. HP</th>
+                    <th className="py-3.5 px-4 text-right">Anggota</th>
+                    <th className="py-3.5 px-4">Status</th>
+                    <th className="py-3.5 px-4 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                   {filtered.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-4 font-mono tabular-nums text-xs text-slate-700">
+                    <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
+                      <td className="py-3.5 px-4 font-mono tabular-nums text-xs text-slate-700 dark:text-slate-300">
                         {item.noKk}
                       </td>
-                      <td className="py-3 px-4 font-semibold text-slate-900">
+                      <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">
                         {item.kepalaKeluarga}
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-600 max-w-xs truncate">
+                      <td className="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-400 max-w-xs truncate">
                         {item.alamat} (RT {item.rt}/RW {item.rw})
                       </td>
-                      <td className="py-3 px-4 font-mono tabular-nums text-xs text-slate-600">
+                      <td className="py-3.5 px-4 font-mono tabular-nums text-xs text-slate-600 dark:text-slate-400">
                         {item.noHp || '—'}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-xs font-semibold text-slate-800">
+                      <td className="py-3.5 px-4 text-right font-mono tabular-nums text-xs font-semibold text-slate-800 dark:text-slate-200">
                         {item.jumlahAnggotaAktif ?? 0} / {item.jumlahAnggota ?? 0}
                       </td>
-                      <td className="py-3 px-4 text-xs font-semibold">
-                        <span className={item.status === 'aktif' ? 'text-emerald-700' : 'text-slate-500'}>
+                      <td className="py-3.5 px-4 text-xs font-semibold">
+                        <span className={item.status === 'aktif' ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}>
                           {item.status === 'aktif' ? 'Aktif' : 'Pindah'}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3.5 px-4 text-right">
                         <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => openDetail(item.id)}
-                            className="p-1.5 rounded-md text-slate-600 hover:text-teal-700 hover:bg-slate-100 cursor-pointer"
+                            className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                             title="Detail KK & Anggota"
                           >
                             <Eye className="w-4 h-4" />
@@ -249,7 +276,7 @@ export const KKView: React.FC<KKViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => openEdit(item)}
-                                className="p-1.5 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+                                className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                                 title="Edit KK"
                               >
                                 <Pencil className="w-4 h-4" />
@@ -257,7 +284,7 @@ export const KKView: React.FC<KKViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleDelete(item)}
-                                className="p-1.5 rounded-md text-slate-500 hover:text-red-700 hover:bg-red-50 cursor-pointer"
+                                className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 cursor-pointer"
                                 title="Hapus KK"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -273,36 +300,36 @@ export const KKView: React.FC<KKViewProps> = ({
             </div>
 
             {/* Mobile Cards */}
-            <div className="md:hidden divide-y divide-slate-100">
+            <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
               {filtered.map((item) => (
                 <div key={item.id} className="p-4 space-y-2.5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 truncate">
+                      <p className="text-base font-bold text-slate-900 dark:text-white truncate">
                         {item.kepalaKeluarga}
                       </p>
-                      <p className="text-xs font-mono tabular-nums text-slate-500 mt-0.5">
+                      <p className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 mt-0.5">
                         KK: {item.noKk}
                       </p>
                     </div>
                     <span
                       className={`text-xs font-semibold shrink-0 ${
-                        item.status === 'aktif' ? 'text-emerald-700' : 'text-slate-500'
+                        item.status === 'aktif' ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
                       }`}
                     >
                       {item.status === 'aktif' ? 'Aktif' : 'Pindah'}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600">{item.alamat}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">{item.alamat}</p>
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-xs font-mono tabular-nums text-slate-500">
+                    <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
                       {item.jumlahAnggotaAktif ?? 0} anggota aktif · {item.noHp || 'Tanpa HP'}
                     </span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => openDetail(item.id)}
-                        className="px-3 py-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-md cursor-pointer"
+                        className="min-h-[40px] px-3.5 py-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 rounded-lg cursor-pointer"
                       >
                         Detail
                       </button>
@@ -310,10 +337,10 @@ export const KKView: React.FC<KKViewProps> = ({
                         <button
                           type="button"
                           onClick={() => openEdit(item)}
-                          className="p-1.5 text-slate-600 hover:text-slate-900 rounded-md border border-slate-200 cursor-pointer"
+                          className="min-h-[40px] min-w-[40px] flex items-center justify-center p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
                           aria-label="Edit KK"
                         >
-                          <Pencil className="w-3.5 h-3.5" />
+                          <Pencil className="w-4 h-4" />
                         </button>
                       )}
                     </div>
@@ -334,13 +361,13 @@ export const KKView: React.FC<KKViewProps> = ({
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {formError && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+            <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300">
               {formError}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Nomor Kartu Keluarga (16 Digit)
             </label>
             <input
@@ -350,12 +377,12 @@ export const KKView: React.FC<KKViewProps> = ({
               value={noKk}
               onChange={(e) => setNoKk(e.target.value.replace(/\D/g, ''))}
               placeholder="351016xxxxxxxxxx"
-              className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
+              className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Nama Kepala Keluarga
             </label>
             <input
@@ -364,12 +391,12 @@ export const KKView: React.FC<KKViewProps> = ({
               value={kepalaKeluarga}
               onChange={(e) => setKepalaKeluarga(e.target.value)}
               placeholder="Contoh: Rudi Setiadi"
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
+              className="w-full min-h-[44px] px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Alamat Lengkap
             </label>
             <textarea
@@ -377,37 +404,37 @@ export const KKView: React.FC<KKViewProps> = ({
               rows={2}
               value={alamat}
               onChange={(e) => setAlamat(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
+              className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
             />
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">RT</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">RT</label>
               <input
                 type="text"
                 maxLength={5}
                 value={rt}
                 onChange={(e) => setRt(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">RW</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">RW</label>
               <input
                 type="text"
                 maxLength={5}
                 value={rw}
                 onChange={(e) => setRw(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Status KK</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Status KK</label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as 'aktif' | 'pindah')}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
               >
                 <option value="aktif">Aktif</option>
                 <option value="pindah">Pindah</option>
@@ -416,7 +443,7 @@ export const KKView: React.FC<KKViewProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Nomor HP / WhatsApp
             </label>
             <input
@@ -424,22 +451,22 @@ export const KKView: React.FC<KKViewProps> = ({
               value={noHp}
               onChange={(e) => setNoHp(e.target.value)}
               placeholder="0812xxxxxxxx"
-              className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
+              className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-teal-700 dark:focus:border-teal-500"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+              className="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-lg cursor-pointer"
+              className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-xl cursor-pointer"
             >
               {saving ? 'Menyimpan...' : 'Simpan KK'}
             </button>
@@ -456,21 +483,21 @@ export const KKView: React.FC<KKViewProps> = ({
         maxWidthClass="max-w-2xl"
       >
         {detailLoading ? (
-          <p className="text-sm text-slate-500 py-8 text-center">Memuat anggota keluarga...</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400 py-8 text-center">Memuat anggota keluarga...</p>
         ) : !detailData ? (
-          <p className="text-sm text-red-600 py-8 text-center">Data KK gagal dimuat.</p>
+          <p className="text-sm text-red-600 dark:text-red-400 py-8 text-center">Data KK gagal dimuat.</p>
         ) : (
           <div className="space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
               <div>
-                <p className="text-slate-500">Alamat Domisili</p>
-                <p className="font-semibold text-slate-900 mt-0.5">{detailData.alamat}</p>
+                <p className="text-slate-500 dark:text-slate-400">Alamat Domisili</p>
+                <p className="font-semibold text-slate-900 dark:text-white mt-0.5">{detailData.alamat}</p>
               </div>
               <div>
-                <p className="text-slate-500">Kontak & Status</p>
-                <p className="font-semibold text-slate-900 mt-0.5 font-mono tabular-nums">
+                <p className="text-slate-500 dark:text-slate-400">Kontak & Status</p>
+                <p className="font-semibold text-slate-900 dark:text-white mt-0.5 font-mono tabular-nums">
                   {detailData.noHp || '—'} ·{' '}
-                  <span className={detailData.status === 'aktif' ? 'text-emerald-700' : 'text-slate-500'}>
+                  <span className={detailData.status === 'aktif' ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}>
                     {detailData.status === 'aktif' ? 'Aktif' : 'Pindah'}
                   </span>
                 </p>
@@ -479,7 +506,7 @@ export const KKView: React.FC<KKViewProps> = ({
 
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-bold text-slate-900">
+                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                   Anggota Keluarga ({detailData.anggota.length})
                 </h4>
                 {canEdit && (
@@ -489,7 +516,7 @@ export const KKView: React.FC<KKViewProps> = ({
                       setDetailOpen(false);
                       onAddAnggotaToKK(detailData.id);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl cursor-pointer"
                   >
                     <UserPlus className="w-3.5 h-3.5" />
                     <span>Tambah Anggota</span>
@@ -498,18 +525,18 @@ export const KKView: React.FC<KKViewProps> = ({
               </div>
 
               {detailData.anggota.length === 0 ? (
-                <p className="text-xs text-slate-500 py-6 text-center border border-dashed border-slate-200 rounded-lg">
+                <p className="text-xs text-slate-500 dark:text-slate-400 py-6 text-center border border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
                   Belum ada anggota keluarga terdaftar pada KK ini.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
+                <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
                   {detailData.anggota.map((a: PendudukItem) => (
-                    <div key={a.id} className="p-3.5 flex items-center justify-between gap-4 bg-white">
+                    <div key={a.id} className="p-3.5 flex items-center justify-between gap-4 bg-white dark:bg-slate-900">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-900 truncate">
+                        <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                           {a.nama}
                         </p>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                           <span className="font-mono tabular-nums">{a.nik}</span>
                           {' · '}
                           {a.hubunganKeluarga}
@@ -528,6 +555,16 @@ export const KKView: React.FC<KKViewProps> = ({
           </div>
         )}
       </Modal>
+
+      <ImportDataModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        userRole={userRole}
+        onSuccess={async (msg) => {
+          setImportMsg(msg);
+          await onRefresh();
+        }}
+      />
     </div>
   );
 };

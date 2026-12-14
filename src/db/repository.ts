@@ -4,10 +4,13 @@ import {
   bantuanSosial,
   jenisIuran,
   kartuKeluarga,
+  kontakPengurus,
   pembayaranIuran,
   penduduk,
+  pengumuman,
   surat,
 } from './schema.ts';
+import type { ParsedBackupPayload } from '../utils/importParser.ts';
 
 export async function listKK() {
   try {
@@ -802,7 +805,7 @@ export async function getDashboardData() {
 
 export async function exportFullBackup() {
   try {
-    const [kkRows, pendudukRows, bansosRows, jenisRows, iuranRows, suratRows] =
+    const [kkRows, pendudukRows, bansosRows, jenisRows, iuranRows, suratRows, kontakRows, pengumumanRows] =
       await Promise.all([
         db.select().from(kartuKeluarga).orderBy(asc(kartuKeluarga.id)),
         db.select().from(penduduk).orderBy(asc(penduduk.id)),
@@ -810,9 +813,11 @@ export async function exportFullBackup() {
         db.select().from(jenisIuran).orderBy(asc(jenisIuran.id)),
         db.select().from(pembayaranIuran).orderBy(asc(pembayaranIuran.id)),
         db.select().from(surat).orderBy(asc(surat.id)),
+        db.select().from(kontakPengurus).orderBy(desc(kontakPengurus.isUtama), asc(kontakPengurus.id)),
+        db.select().from(pengumuman).orderBy(desc(pengumuman.tanggal), desc(pengumuman.id)),
       ]);
     return {
-      aplikasi: 'SIWARGA RT 01 RW 02 Singowignyo Banyuwangi',
+      aplikasi: 'SIWARGA RW 02 — RT 01 RW 02 Lingkungan Singowignyo Banyuwangi',
       exportedAt: new Date().toISOString(),
       data: {
         kartuKeluarga: kkRows,
@@ -821,10 +826,541 @@ export async function exportFullBackup() {
         jenisIuran: jenisRows,
         pembayaranIuran: iuranRows,
         surat: suratRows,
+        kontakPengurus: kontakRows,
+        pengumuman: pengumumanRows,
       },
     };
   } catch (error) {
     console.error('exportFullBackup failed:', error);
     throw new Error('Gagal mengekspor cadangan data.', { cause: error });
+  }
+}
+
+export async function importDatabasePayload(
+  payload: ParsedBackupPayload,
+  mode: 'merge' | 'replace' = 'merge'
+) {
+  try {
+    return await db.transaction(async (tx) => {
+      if (mode === 'replace') {
+        await tx.delete(surat);
+        await tx.delete(pembayaranIuran);
+        await tx.delete(bantuanSosial);
+        await tx.delete(penduduk);
+        await tx.delete(kartuKeluarga);
+      }
+
+      const existingKKRows =
+        mode === 'merge' ? await tx.select().from(kartuKeluarga) : [];
+      const existingKKByNo = new Map(existingKKRows.map((k) => [k.noKk, k]));
+      const kkIdByNoKk = new Map<string, number>();
+      for (const k of existingKKRows) {
+        kkIdByNoKk.set(k.noKk, k.id);
+      }
+
+      let kkImported = 0;
+      for (const kk of payload.kartuKeluarga) {
+        const existing = existingKKByNo.get(kk.noKk);
+        const [saved] = await tx
+          .insert(kartuKeluarga)
+          .values({
+            noKk: kk.noKk,
+            kepalaKeluarga: kk.kepalaKeluarga,
+            alamat: kk.alamat,
+            rt: kk.rt || '01',
+            rw: kk.rw || '02',
+            noHp: kk.noHp || existing?.noHp || '',
+            status: kk.status === 'pindah' ? 'pindah' : 'aktif',
+          })
+          .onConflictDoUpdate({
+            target: kartuKeluarga.noKk,
+            set: {
+              kepalaKeluarga: kk.kepalaKeluarga,
+              alamat: kk.alamat,
+              rt: kk.rt || existing?.rt || '01',
+              rw: kk.rw || existing?.rw || '02',
+              noHp: kk.noHp || existing?.noHp || '',
+              status: kk.status === 'pindah' ? 'pindah' : 'aktif',
+              updatedAt: new Date(),
+            },
+          })
+          .returning();
+        kkIdByNoKk.set(saved.noKk, saved.id);
+        kkImported += 1;
+      }
+
+      const existingPendudukRows =
+        mode === 'merge' ? await tx.select().from(penduduk) : [];
+      const existingPendudukByNik = new Map(existingPendudukRows.map((p) => [p.nik, p]));
+      const pendudukIdByNik = new Map<string, number>();
+      for (const p of existingPendudukRows) {
+        pendudukIdByNik.set(p.nik, p.id);
+      }
+
+      let pendudukImported = 0;
+      for (const p of payload.penduduk) {
+        const kkId = kkIdByNoKk.get(p.noKk);
+        if (!kkId) continue;
+        const existing = existingPendudukByNik.get(p.nik);
+        const [saved] = await tx
+          .insert(penduduk)
+          .values({
+            kkId,
+            nik: p.nik,
+            nama: p.nama,
+            tempatLahir: p.tempatLahir || 'Banyuwangi',
+            tanggalLahir: p.tanggalLahir || '1990-01-01',
+            jenisKelamin: p.jenisKelamin === 'P' ? 'P' : 'L',
+            agama: p.agama || 'Islam',
+            pendidikan: p.pendidikan || 'SLTA/Sederajat',
+            pekerjaan: p.pekerjaan || 'Wiraswasta',
+            statusKawin: p.statusKawin || 'Kawin',
+            hubunganKeluarga: p.hubunganKeluarga || 'Anggota Keluarga',
+            statusHidup: p.statusHidup || 'aktif',
+            tanggalMeninggal: p.statusHidup === 'meninggal' ? p.tanggalMeninggal : null,
+            tanggalMutasi: p.tanggalMutasi ?? existing?.tanggalMutasi ?? null,
+            keteranganMutasi: p.keteranganMutasi ?? existing?.keteranganMutasi ?? null,
+          })
+          .onConflictDoUpdate({
+            target: penduduk.nik,
+            set: {
+              kkId,
+              nama: p.nama,
+              tempatLahir: p.tempatLahir || 'Banyuwangi',
+              tanggalLahir: p.tanggalLahir || '1990-01-01',
+              jenisKelamin: p.jenisKelamin === 'P' ? 'P' : 'L',
+              agama: p.agama || 'Islam',
+              pendidikan: p.pendidikan || 'SLTA/Sederajat',
+              pekerjaan: p.pekerjaan || 'Wiraswasta',
+              statusKawin: p.statusKawin || 'Kawin',
+              hubunganKeluarga: p.hubunganKeluarga || 'Anggota Keluarga',
+              statusHidup: p.statusHidup || 'aktif',
+              tanggalMeninggal: p.statusHidup === 'meninggal' ? p.tanggalMeninggal : null,
+              tanggalMutasi: p.tanggalMutasi ?? existing?.tanggalMutasi ?? null,
+              keteranganMutasi: p.keteranganMutasi ?? existing?.keteranganMutasi ?? null,
+            },
+          })
+          .returning();
+        pendudukIdByNik.set(saved.nik, saved.id);
+        pendudukImported += 1;
+      }
+
+      if (payload.jenisIuran.length > 0) {
+        for (const j of payload.jenisIuran) {
+          await tx
+            .insert(jenisIuran)
+            .values({
+              namaIuran: j.namaIuran,
+              nominal: String(j.nominal),
+              deskripsi: j.deskripsi || '',
+            })
+            .onConflictDoUpdate({
+              target: jenisIuran.namaIuran,
+              set: {
+                nominal: String(j.nominal),
+                deskripsi: j.deskripsi || '',
+              },
+            });
+        }
+      }
+
+      const allJenisRows = await tx.select().from(jenisIuran);
+      const jenisIdByName = new Map(
+        allJenisRows.map((j) => [j.namaIuran.toLowerCase(), j.id])
+      );
+
+      let bantuanImported = 0;
+      if (payload.bantuanSosial.length > 0) {
+        const existingBansos =
+          mode === 'merge' ? await tx.select().from(bantuanSosial) : [];
+        const existingBansosKeys = new Set(
+          existingBansos.map(
+            (b) => `${b.pendudukId}|${b.jenisBantuan}|${b.tahun}|${Number(b.nilai)}`
+          )
+        );
+        for (const b of payload.bantuanSosial) {
+          const pendudukId = b.nik ? pendudukIdByNik.get(b.nik) : undefined;
+          if (!pendudukId) continue;
+          const key = `${pendudukId}|${b.jenisBantuan}|${b.tahun}|${Number(b.nilai)}`;
+          if (existingBansosKeys.has(key)) continue;
+          existingBansosKeys.add(key);
+          await tx.insert(bantuanSosial).values({
+            pendudukId,
+            jenisBantuan: b.jenisBantuan,
+            tahun: Number(b.tahun),
+            nilai: String(b.nilai),
+            keterangan: b.keterangan || '',
+          });
+          bantuanImported += 1;
+        }
+      }
+
+      let iuranImported = 0;
+      if (payload.pembayaranIuran.length > 0) {
+        const existingIuran =
+          mode === 'merge' ? await tx.select().from(pembayaranIuran) : [];
+        const existingIuranMap = new Map(
+          existingIuran.map((i) => [
+            `${i.pendudukId}|${i.jenisIuranId}|${i.bulan}|${i.tahun}`,
+            i.id,
+          ])
+        );
+        for (const i of payload.pembayaranIuran) {
+          const pendudukId = i.nik ? pendudukIdByNik.get(i.nik) : undefined;
+          const jenisIuranId = i.namaIuran
+            ? jenisIdByName.get(i.namaIuran.toLowerCase())
+            : undefined;
+          if (!pendudukId || !jenisIuranId) continue;
+          const key = `${pendudukId}|${jenisIuranId}|${i.bulan}|${i.tahun}`;
+          const existingId = existingIuranMap.get(key);
+          if (existingId) {
+            await tx
+              .update(pembayaranIuran)
+              .set({
+                jumlah: String(i.jumlah),
+                status: i.status === 'lunas' ? 'lunas' : 'belum',
+                tanggalBayar: i.status === 'lunas' ? i.tanggalBayar : null,
+              })
+              .where(eq(pembayaranIuran.id, existingId));
+          } else {
+            await tx.insert(pembayaranIuran).values({
+              pendudukId,
+              jenisIuranId,
+              bulan: Number(i.bulan),
+              tahun: Number(i.tahun),
+              jumlah: String(i.jumlah),
+              status: i.status === 'lunas' ? 'lunas' : 'belum',
+              tanggalBayar: i.status === 'lunas' ? i.tanggalBayar : null,
+            });
+          }
+          iuranImported += 1;
+        }
+      }
+
+      let suratImported = 0;
+      if (payload.surat.length > 0) {
+        for (const s of payload.surat) {
+          const pendudukId = s.nik ? pendudukIdByNik.get(s.nik) : undefined;
+          if (!pendudukId || !s.nomorSurat) continue;
+          await tx
+            .insert(surat)
+            .values({
+              pendudukId,
+              nomorSurat: s.nomorSurat,
+              jenisSurat: s.jenisSurat,
+              tanggal: s.tanggal,
+              keperluan: s.keperluan,
+            })
+            .onConflictDoUpdate({
+              target: surat.nomorSurat,
+              set: {
+                pendudukId,
+                jenisSurat: s.jenisSurat,
+                tanggal: s.tanggal,
+                keperluan: s.keperluan,
+              },
+            });
+          suratImported += 1;
+        }
+      }
+
+      return {
+        kkImported,
+        pendudukImported,
+        bantuanImported,
+        iuranImported,
+        suratImported,
+      };
+    });
+  } catch (error) {
+    console.error('importDatabasePayload failed:', error);
+    throw new Error('Gagal mengimpor data ke database.', { cause: error });
+  }
+}
+
+export async function listKontakPengurus() {
+  try {
+    return await db
+      .select({
+        id: kontakPengurus.id,
+        nama: kontakPengurus.nama,
+        jabatan: kontakPengurus.jabatan,
+        noWa: kontakPengurus.noWa,
+        keterangan: kontakPengurus.keterangan,
+        isUtama: kontakPengurus.isUtama,
+      })
+      .from(kontakPengurus)
+      .orderBy(desc(kontakPengurus.isUtama), asc(kontakPengurus.id));
+  } catch (error) {
+    console.error('listKontakPengurus failed:', error);
+    throw new Error('Gagal memuat daftar kontak WhatsApp pengurus.', { cause: error });
+  }
+}
+
+export async function createKontakPengurus(input: {
+  nama: string;
+  jabatan: string;
+  noWa: string;
+  keterangan?: string;
+  isUtama?: boolean;
+}) {
+  try {
+    return await db.transaction(async (tx) => {
+      const existing = await tx.select({ id: kontakPengurus.id }).from(kontakPengurus);
+      const shouldBeUtama = Boolean(input.isUtama) || existing.length === 0;
+      if (shouldBeUtama) {
+        await tx.update(kontakPengurus).set({ isUtama: false, updatedAt: new Date() });
+      }
+      const inserted = await tx
+        .insert(kontakPengurus)
+        .values({
+          nama: input.nama.trim(),
+          jabatan: input.jabatan.trim(),
+          noWa: input.noWa.trim(),
+          keterangan: (input.keterangan ?? '').trim(),
+          isUtama: shouldBeUtama,
+        })
+        .returning({
+          id: kontakPengurus.id,
+          nama: kontakPengurus.nama,
+          jabatan: kontakPengurus.jabatan,
+          noWa: kontakPengurus.noWa,
+          keterangan: kontakPengurus.keterangan,
+          isUtama: kontakPengurus.isUtama,
+        });
+      return inserted[0];
+    });
+  } catch (error) {
+    console.error('createKontakPengurus failed:', error);
+    throw new Error('Gagal menambahkan kontak WhatsApp pengurus.', { cause: error });
+  }
+}
+
+export async function updateKontakPengurus(
+  id: number,
+  input: {
+    nama: string;
+    jabatan: string;
+    noWa: string;
+    keterangan?: string;
+    isUtama?: boolean;
+  }
+) {
+  try {
+    return await db.transaction(async (tx) => {
+      const existing = await tx
+        .select({ id: kontakPengurus.id })
+        .from(kontakPengurus)
+        .where(eq(kontakPengurus.id, id));
+      if (existing.length === 0) return null;
+
+      if (input.isUtama) {
+        await tx.update(kontakPengurus).set({ isUtama: false, updatedAt: new Date() });
+      }
+
+      const updated = await tx
+        .update(kontakPengurus)
+        .set({
+          nama: input.nama.trim(),
+          jabatan: input.jabatan.trim(),
+          noWa: input.noWa.trim(),
+          keterangan: (input.keterangan ?? '').trim(),
+          ...(input.isUtama !== undefined ? { isUtama: Boolean(input.isUtama) } : {}),
+          updatedAt: new Date(),
+        })
+        .where(eq(kontakPengurus.id, id))
+        .returning({
+          id: kontakPengurus.id,
+          nama: kontakPengurus.nama,
+          jabatan: kontakPengurus.jabatan,
+          noWa: kontakPengurus.noWa,
+          keterangan: kontakPengurus.keterangan,
+          isUtama: kontakPengurus.isUtama,
+        });
+      return updated[0] ?? null;
+    });
+  } catch (error) {
+    console.error('updateKontakPengurus failed:', error);
+    throw new Error('Gagal memperbarui kontak WhatsApp pengurus.', { cause: error });
+  }
+}
+
+export async function deleteKontakPengurus(id: number) {
+  try {
+    return await db.transaction(async (tx) => {
+      const deleted = await tx
+        .delete(kontakPengurus)
+        .where(eq(kontakPengurus.id, id))
+        .returning();
+      if (deleted.length === 0) return null;
+
+      if (deleted[0].isUtama) {
+        const remaining = await tx
+          .select({ id: kontakPengurus.id })
+          .from(kontakPengurus)
+          .orderBy(asc(kontakPengurus.id))
+          .limit(1);
+        if (remaining.length > 0) {
+          await tx
+            .update(kontakPengurus)
+            .set({ isUtama: true, updatedAt: new Date() })
+            .where(eq(kontakPengurus.id, remaining[0].id));
+        }
+      }
+      return deleted[0];
+    });
+  } catch (error) {
+    console.error('deleteKontakPengurus failed:', error);
+    throw new Error('Gagal menghapus kontak WhatsApp pengurus.', { cause: error });
+  }
+}
+
+export async function listPengumuman(onlyAktif = false) {
+  try {
+    const baseQuery = db
+      .select({
+        id: pengumuman.id,
+        tanggal: pengumuman.tanggal,
+        judul: pengumuman.judul,
+        isi: pengumuman.isi,
+        aktif: pengumuman.aktif,
+      })
+      .from(pengumuman);
+
+    if (onlyAktif) {
+      return await baseQuery
+        .where(eq(pengumuman.aktif, true))
+        .orderBy(desc(pengumuman.tanggal), desc(pengumuman.id));
+    }
+
+    return await baseQuery.orderBy(desc(pengumuman.tanggal), desc(pengumuman.id));
+  } catch (error) {
+    console.error('listPengumuman failed:', error);
+    throw new Error('Gagal memuat daftar pengumuman.', { cause: error });
+  }
+}
+
+export async function createPengumuman(input: {
+  tanggal: string;
+  judul: string;
+  isi: string;
+  aktif?: boolean;
+}) {
+  try {
+    const inserted = await db
+      .insert(pengumuman)
+      .values({
+        tanggal: input.tanggal.trim(),
+        judul: input.judul.trim(),
+        isi: input.isi.trim(),
+        aktif: input.aktif ?? true,
+      })
+      .returning({
+        id: pengumuman.id,
+        tanggal: pengumuman.tanggal,
+        judul: pengumuman.judul,
+        isi: pengumuman.isi,
+        aktif: pengumuman.aktif,
+      });
+    return inserted[0];
+  } catch (error) {
+    console.error('createPengumuman failed:', error);
+    throw new Error('Gagal menyimpan pengumuman baru.', { cause: error });
+  }
+}
+
+export async function updatePengumuman(
+  id: number,
+  input: {
+    tanggal: string;
+    judul: string;
+    isi: string;
+    aktif?: boolean;
+  }
+) {
+  try {
+    const updated = await db
+      .update(pengumuman)
+      .set({
+        tanggal: input.tanggal.trim(),
+        judul: input.judul.trim(),
+        isi: input.isi.trim(),
+        ...(input.aktif !== undefined ? { aktif: Boolean(input.aktif) } : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(pengumuman.id, id))
+      .returning({
+        id: pengumuman.id,
+        tanggal: pengumuman.tanggal,
+        judul: pengumuman.judul,
+        isi: pengumuman.isi,
+        aktif: pengumuman.aktif,
+      });
+    return updated[0] ?? null;
+  } catch (error) {
+    console.error('updatePengumuman failed:', error);
+    throw new Error('Gagal memperbarui pengumuman.', { cause: error });
+  }
+}
+
+export async function deletePengumuman(id: number) {
+  try {
+    const deleted = await db
+      .delete(pengumuman)
+      .where(eq(pengumuman.id, id))
+      .returning();
+    return deleted[0] ?? null;
+  } catch (error) {
+    console.error('deletePengumuman failed:', error);
+    throw new Error('Gagal menghapus pengumuman.', { cause: error });
+  }
+}
+
+export async function getPublicSummary() {
+  try {
+    const now = new Date();
+    const bulan = now.getMonth() + 1;
+    const tahun = now.getFullYear();
+
+    const [kkRows, pendudukRows, iuranBulanRows, kontakRows, pengumumanRows] = await Promise.all([
+      db.select({ status: kartuKeluarga.status }).from(kartuKeluarga),
+      db.select({ statusHidup: penduduk.statusHidup }).from(penduduk),
+      db
+        .select({ status: pembayaranIuran.status })
+        .from(pembayaranIuran)
+        .where(and(eq(pembayaranIuran.bulan, bulan), eq(pembayaranIuran.tahun, tahun))),
+      listKontakPengurus(),
+      listPengumuman(true),
+    ]);
+
+    const totalKK = kkRows.filter((k) => k.status === 'aktif').length;
+    const totalWarga = pendudukRows.filter(
+      (p) => p.statusHidup === 'aktif' || p.statusHidup === 'datang'
+    ).length;
+
+    const lunasCount = iuranBulanRows.filter((i) => i.status === 'lunas').length;
+    const belumCount = iuranBulanRows.filter((i) => i.status === 'belum').length;
+
+    const kontakWa = kontakRows[0]?.noWa ?? '';
+
+    return {
+      totalKK,
+      totalKKAll: kkRows.length,
+      totalWarga,
+      totalPendudukAll: pendudukRows.length,
+      iuranBulanIni: {
+        bulan,
+        tahun,
+        totalTagihan: iuranBulanRows.length,
+        lunasCount,
+        belumCount,
+      },
+      kontakWa,
+      kontakList: kontakRows,
+      pengumuman: pengumumanRows,
+    };
+  } catch (error) {
+    console.error('getPublicSummary failed:', error);
+    throw new Error('Gagal memuat ringkasan warga.', { cause: error });
   }
 }

@@ -131,14 +131,14 @@ export function statusHidupLabel(status: string): string {
 export function statusHidupColorClass(status: string): string {
   switch (status) {
     case 'aktif':
-      return 'text-emerald-700';
+      return 'text-emerald-700 dark:text-emerald-400';
     case 'meninggal':
-      return 'text-red-700';
+      return 'text-red-700 dark:text-red-400';
     case 'pindah':
-      return 'text-slate-600';
+      return 'text-slate-600 dark:text-slate-400';
     case 'datang':
-      return 'text-amber-700';
+      return 'text-amber-700 dark:text-amber-400';
     default:
-      return 'text-slate-700';
+      return 'text-slate-700 dark:text-slate-300';
   }
 }
